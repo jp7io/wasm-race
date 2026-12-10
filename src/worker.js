@@ -1,3 +1,5 @@
+import { HASH_SEED, HEIGHT, hashPixels } from './mandelbrot.js';
+
 const runtimes = {
   javascript: () => import('./runtimes/javascript.js'),
   rust: () => import('./runtimes/rust.js'),
@@ -27,6 +29,27 @@ async function measure(benchmark, n) {
   return { value: warmup.value, samples, repetitions };
 }
 
+// Chunks grow until one takes about this long, so fast languages make few calls
+// and slow ones still send rows often enough for the car to move smoothly.
+const CHUNK_TARGET_MS = 25;
+
+async function drawMandelbrot() {
+  const start = performance.now();
+  let firstRow = 0;
+  let rowCount = 1;
+  let hash = HASH_SEED;
+  while (firstRow < HEIGHT) {
+    const count = Math.min(rowCount, HEIGHT - firstRow);
+    const start = performance.now();
+    const pixels = await runtime.mandelbrot(firstRow, count);
+    if (performance.now() - start < CHUNK_TARGET_MS) rowCount *= 2;
+    hash = hashPixels(pixels, hash);
+    self.postMessage({ type: 'rows', firstRow, rowCount: count, pixels }, [pixels.buffer]);
+    firstRow += count;
+  }
+  self.postMessage({ type: 'finished', hash, ms: performance.now() - start });
+}
+
 function downloadedBytes() {
   return performance
     .getEntriesByType('resource')
@@ -40,6 +63,8 @@ self.onmessage = async ({ data }) => {
       self.postMessage({ type: 'loaded', bytes: downloadedBytes(), version: runtime.version ?? '' });
     } else if (data.type === 'run') {
       self.postMessage({ type: 'result', ...(await measure(data.benchmark, data.n)) });
+    } else if (data.type === 'mandelbrot') {
+      await drawMandelbrot();
     }
   } catch (error) {
     self.postMessage({ type: 'error', message: String(error?.message ?? error) });

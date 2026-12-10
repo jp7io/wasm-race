@@ -112,3 +112,32 @@ export function hashmap(n: i32): i32 {
   }
   return counts.size + hits;
 }
+
+const WIDTH = 480;
+const HEIGHT = 320;
+const MAX_ITERATIONS = 255;
+
+const pixels = new StaticArray<u8>(WIDTH * HEIGHT);
+
+/** Writes rows into a buffer that holds the whole image, and returns its address. */
+export function mandelbrot(firstRow: i32, rowCount: i32): usize {
+  for (let y = firstRow; y < firstRow + rowCount; y++) {
+    const cy: f64 = -1.0 + <f64>y * 0.00625;
+    for (let x = 0; x < WIDTH; x++) {
+      const cx: f64 = -2.25 + <f64>x * 0.00625;
+      let zr: f64 = 0.0;
+      let zi: f64 = 0.0;
+      let i = 0;
+      while (i < MAX_ITERATIONS) {
+        const zr2 = zr * zr;
+        const zi2 = zi * zi;
+        if (zr2 + zi2 > 4.0) break;
+        zi = 2.0 * zr * zi + cy;
+        zr = zr2 - zi2 + cx;
+        i++;
+      }
+      pixels[y * WIDTH + x] = <u8>i;
+    }
+  }
+  return changetype<usize>(pixels);
+}

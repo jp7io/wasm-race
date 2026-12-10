@@ -1,5 +1,6 @@
 import { PhpWebBase } from 'php-wasm/PhpWebBase.mjs';
 import source from '../../bench/php/bench.php?raw';
+import { pixelsFromHex } from '../mandelbrot.js';
 
 export async function load() {
   // php-wasm publishes no Worker build, and its web build reads `document` and
@@ -31,6 +32,9 @@ export async function load() {
       );
       const [value, ms] = JSON.parse(json);
       return { value, ms };
+    },
+    async mandelbrot(firstRow, rowCount) {
+      return pixelsFromHex(await evaluate(`<?php echo bench_mandelbrot(${firstRow}, ${rowCount});`));
     },
   };
 }

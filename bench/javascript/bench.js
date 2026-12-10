@@ -100,3 +100,29 @@ export function hashmap(n) {
   }
   return counts.size + hits;
 }
+
+const WIDTH = 480;
+const MAX_ITERATIONS = 255;
+
+export function mandelbrot(firstRow, rowCount) {
+  const pixels = new Uint8Array(rowCount * WIDTH);
+  for (let y = firstRow; y < firstRow + rowCount; y++) {
+    const cy = -1.0 + y * 0.00625;
+    for (let x = 0; x < WIDTH; x++) {
+      const cx = -2.25 + x * 0.00625;
+      let zr = 0.0;
+      let zi = 0.0;
+      let i = 0;
+      while (i < MAX_ITERATIONS) {
+        const zr2 = zr * zr;
+        const zi2 = zi * zi;
+        if (zr2 + zi2 > 4.0) break;
+        zi = 2.0 * zr * zi + cy;
+        zr = zr2 - zi2 + cx;
+        i++;
+      }
+      pixels[(y - firstRow) * WIDTH + x] = i;
+    }
+  }
+  return pixels;
+}

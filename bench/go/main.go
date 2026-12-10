@@ -1,6 +1,9 @@
 package main
 
-import "math"
+import (
+	"math"
+	"unsafe"
+)
 
 func main() {}
 
@@ -125,4 +128,37 @@ func hashmap(n int32) int32 {
 		hits += counts[x%100000]
 	}
 	return int32(len(counts)) + hits
+}
+
+const (
+	width         = 480
+	height        = 320
+	maxIterations = 255
+)
+
+var pixels [width * height]byte
+
+// mandelbrot writes rows into a buffer that holds the whole image, and returns its address.
+//
+//go:wasmexport mandelbrot
+func mandelbrot(firstRow, rowCount int32) int32 {
+	for y := int(firstRow); y < int(firstRow+rowCount); y++ {
+		cy := -1.0 + float64(y)*0.00625
+		for x := 0; x < width; x++ {
+			cx := -2.25 + float64(x)*0.00625
+			zr, zi, i := 0.0, 0.0, 0
+			for i < maxIterations {
+				zr2 := zr * zr
+				zi2 := zi * zi
+				if zr2+zi2 > 4.0 {
+					break
+				}
+				zi = 2.0*zr*zi + cy
+				zr = zr2 - zi2 + cx
+				i++
+			}
+			pixels[y*width+x] = byte(i)
+		}
+	}
+	return int32(uintptr(unsafe.Pointer(&pixels[0])))
 }

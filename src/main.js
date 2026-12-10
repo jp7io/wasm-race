@@ -1,9 +1,11 @@
 import './tokens.css';
 import './style.css';
 import { benchmarks, isCorrect } from './benchmarks.js';
+import { element } from './dom.js';
 import { logDomain, renderChart } from './chart.js';
 import { formatBytes, formatFactor, formatMs } from './format.js';
 import { groups, languages, sources } from './languages.js';
+import { createRace } from './race.js';
 
 const results = Object.fromEntries(languages.map((language) => [language.id, {}]));
 const loads = {};
@@ -11,19 +13,13 @@ const workers = new Map();
 const included = new Set(languages.map((language) => language.id));
 let running = null;
 let pending = null;
+let racing = false;
 
 const status = document.querySelector('#status');
 const runAllButton = document.querySelector('#run-all');
 const table = document.querySelector('#results');
 const charts = document.querySelector('#charts');
 const tooltip = document.querySelector('#tooltip');
-
-function element(tag, { dataset = {}, ...properties } = {}, children = []) {
-  const node = Object.assign(document.createElement(tag), properties);
-  Object.assign(node.dataset, dataset);
-  node.append(...children);
-  return node;
-}
 
 function setStatus(text) {
   status.textContent = text;
@@ -202,10 +198,12 @@ function renderTable() {
       }
     }
 
-    row.querySelector('.action button').disabled = Boolean(running);
+    row.querySelector('.action button').disabled = Boolean(running) || racing;
   }
 
   runAllButton.textContent = running ? 'Stop' : 'Run all';
+  runAllButton.disabled = racing;
+  race.setBlocked(Boolean(running));
 }
 
 function showTooltip(benchmark, row, x, y) {
@@ -325,6 +323,12 @@ runAllButton.addEventListener('click', () => {
   else run(languages.filter((language) => included.has(language.id)).map((language) => language.id));
 });
 
+const race = createRace({
+  onBusyChange(busy) {
+    racing = busy;
+    render();
+  },
+});
 buildTable();
 buildCharts();
 buildLegendAndGroups();

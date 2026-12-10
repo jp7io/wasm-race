@@ -80,6 +80,7 @@ export const {
     sieve,
     nbody,
     hashmap,
+    mandelbrot,
     _start
 } = exports
 

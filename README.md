@@ -2,9 +2,10 @@
 
 Live: https://jp7io.github.io/wasm-race/
 
-JavaScript, Rust, AssemblyScript, Go, Kotlin, PHP and Ruby run the same four benchmarks
-(`fib`, `sieve`, `nbody`, `hashmap`) in the browser, each in its own Web Worker. A static
-site: no server code.
+JavaScript, Rust, AssemblyScript, Go, Kotlin, PHP and Ruby race to draw the same Mandelbrot
+set, all at once, then run the same four benchmarks (`fib`, `sieve`, `nbody`, `hashmap`) one
+language at a time. Each runs in the browser in its own Web Worker. A static site: no server
+code.
 
 | Language | How it runs | Built by |
 |---|---|---|
@@ -29,6 +30,12 @@ Dev server on :5190, `npm run preview` on :5191 (both `strictPort`).
 
 Each language's source is in `bench/<language>/`. Every version must return the checksum in
 `src/benchmarks.js`, which the page checks.
+
+`mandelbrot(firstRow, rowCount)` draws a 480x320 image, row by row, so the race can stream it.
+Its float operations must stay in the same order in every language: the page hashes the pixels
+and compares them to `EXPECTED_HASH` in `src/mandelbrot.js`. Each language hands the rows to JS
+in its own way: Rust, Go and AssemblyScript return an address in their memory, Kotlin a string
+with one char per pixel, PHP and Ruby hex (php-wasm decodes its output as UTF-8).
 
 The compiled modules are committed in `src/wasm/`, so a deploy needs only Node. After editing
 Rust, Go, AssemblyScript or Kotlin, rebuild them (needs `rustup target add

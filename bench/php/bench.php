@@ -115,3 +115,30 @@ function bench_hashmap(int $n): int
     }
     return count($counts) + $hits;
 }
+
+/** Returns the pixels as hex, because php-wasm decodes its output as UTF-8 text. */
+function bench_mandelbrot($firstRow, $rowCount)
+{
+    $pixels = '';
+    for ($y = $firstRow; $y < $firstRow + $rowCount; $y++) {
+        $cy = -1.0 + $y * 0.00625;
+        for ($x = 0; $x < 480; $x++) {
+            $cx = -2.25 + $x * 0.00625;
+            $zr = 0.0;
+            $zi = 0.0;
+            $i = 0;
+            while ($i < 255) {
+                $zr2 = $zr * $zr;
+                $zi2 = $zi * $zi;
+                if ($zr2 + $zi2 > 4.0) {
+                    break;
+                }
+                $zi = 2.0 * $zr * $zi + $cy;
+                $zr = $zr2 - $zi2 + $cx;
+                $i++;
+            }
+            $pixels .= chr($i);
+        }
+    }
+    return bin2hex($pixels);
+}

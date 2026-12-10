@@ -6,7 +6,7 @@
     <title>WASM Race</title>
     <meta
       name="description"
-      content="JavaScript, Rust, AssemblyScript, Go, Kotlin, PHP and Ruby run the same four benchmarks in your browser."
+      content="JavaScript, Rust, AssemblyScript, Go, Kotlin, PHP and Ruby race to draw the same fractal and run the same four benchmarks in your browser."
     />
     <link rel="icon" href="data:," />
   </head>
@@ -15,10 +15,27 @@
       <header class="intro">
         <h1>WASM Race</h1>
         <p class="lede">
-          JavaScript vs Rust vs Go vs PHP vs Ruby, plus AssemblyScript and Kotlin. The same four benchmarks, run right
-          here in this browser tab, each language in its own Web Worker.
+          JavaScript vs Rust vs Go vs PHP vs Ruby, plus AssemblyScript and Kotlin. They race to draw the same fractal,
+          then run the same four benchmarks, right here in this browser tab, each language in its own Web Worker.
         </p>
       </header>
+
+      <section class="card race" aria-labelledby="race-title">
+        <div class="card-header">
+          <div>
+            <h2 id="race-title">Visual race</h2>
+            <p class="status" id="race-status" role="status" aria-live="polite"></p>
+          </div>
+          <button id="race-start" class="button is-primary" type="button">Start race</button>
+        </div>
+        <ol class="track" id="race-track" aria-label="Race track"></ol>
+        <div class="gallery" id="race-gallery"></div>
+        <p class="note">
+          All seven start together, so they share this device's CPU cores, and the time includes sending each batch of
+          rows back to the page. Every image must match the expected pixels exactly. For careful timing, use the table
+          below, which runs one language at a time.
+        </p>
+      </section>
 
       <section class="card" aria-labelledby="results-title">
         <div class="card-header">

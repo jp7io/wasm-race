@@ -1,6 +1,7 @@
 import { DefaultRubyVM } from '@ruby/wasm-wasi/dist/browser';
 import url from '@ruby/4.0-wasm-wasi/dist/ruby.wasm?url';
 import source from '../../bench/ruby/bench.rb?raw';
+import { pixelsFromHex } from '../mandelbrot.js';
 
 export async function load() {
   const module = await WebAssembly.compileStreaming(fetch(url));
@@ -20,6 +21,9 @@ export async function load() {
         .split('|')
         .map(Number);
       return { value, ms };
+    },
+    mandelbrot(firstRow, rowCount) {
+      return pixelsFromHex(vm.eval(`bench_mandelbrot(${firstRow}, ${rowCount})`).toString());
     },
   };
 }

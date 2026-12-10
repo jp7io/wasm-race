@@ -110,3 +110,31 @@ def bench_hashmap(n)
   end
   counts.size + hits
 end
+
+# Returns the pixels as hex, so no byte is reinterpreted as UTF-8 on its way to JS.
+def bench_mandelbrot(first_row, row_count)
+  pixels = []
+  y = first_row
+  while y < first_row + row_count
+    cy = -1.0 + y * 0.00625
+    x = 0
+    while x < 480
+      cx = -2.25 + x * 0.00625
+      zr = 0.0
+      zi = 0.0
+      i = 0
+      while i < 255
+        zr2 = zr * zr
+        zi2 = zi * zi
+        break if zr2 + zi2 > 4.0
+        zi = 2.0 * zr * zi + cy
+        zr = zr2 - zi2 + cx
+        i += 1
+      end
+      pixels << i
+      x += 1
+    end
+    y += 1
+  end
+  pixels.pack('C*').unpack1('H*')
+end

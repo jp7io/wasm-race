@@ -1,6 +1,8 @@
 import url from '../wasm/go.wasm?url';
+import { pixelsFromMemory } from '../mandelbrot.js';
 import { instantiate, timed } from './compiled.js';
 
 export async function load() {
-  return timed(await instantiate(url));
+  const exports = await instantiate(url);
+  return { ...timed(exports), mandelbrot: pixelsFromMemory(exports) };
 }
