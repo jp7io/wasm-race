@@ -1,5 +1,7 @@
 # WASM Race
 
+Live: https://jp7io.github.io/wasm-race/
+
 JavaScript, Rust, AssemblyScript, Go, Kotlin, PHP and Ruby run the same four benchmarks
 (`fib`, `sieve`, `nbody`, `hashmap`) in the browser, each in its own Web Worker. A static
 site: no server code.
@@ -38,6 +40,9 @@ npm run build:wasm -- kotlin  # or one: rust, go, assemblyscript, kotlin
 ```
 
 ## Deploy
+
+Every push to `main` deploys to https://jp7io.github.io/wasm-race/ through
+`.github/workflows/pages.yml`.
 
 `npm run build` writes a static site to `dist/` with relative paths, so it works from any
 folder of any static host (GitHub Pages, Cloudflare Pages, S3). Two requirements: `.wasm`
