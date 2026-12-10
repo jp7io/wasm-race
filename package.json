@@ -1,0 +1,28 @@
+{
+  "name": "wasm-race",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build:wasm": "scripts/build-wasm.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "private": true,
+  "devDependencies": {
+    "assemblyscript": "^0.28.21",
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "@bjorn3/browser_wasi_shim": "^0.4.2",
+    "@ruby/4.0-wasm-wasi": "^2.10.1",
+    "@ruby/wasm-wasi": "^2.10.1",
+    "php-wasm": "^0.2.0"
+  },
+  "type": "module"
+}

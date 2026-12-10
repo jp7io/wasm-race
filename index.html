@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WASM Race</title>
+    <meta
+      name="description"
+      content="JavaScript, Rust, AssemblyScript, Go, Kotlin, PHP and Ruby run the same four benchmarks in your browser."
+    />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main class="page">
+      <header class="intro">
+        <h1>WASM Race</h1>
+        <p class="lede">
+          JavaScript vs Rust vs Go vs PHP vs Ruby, plus AssemblyScript and Kotlin. The same four benchmarks, run right
+          here in this browser tab, each language in its own Web Worker.
+        </p>
+      </header>
+
+      <section class="card" aria-labelledby="results-title">
+        <div class="card-header">
+          <div>
+            <h2 id="results-title">Results</h2>
+            <p class="status" id="status" role="status" aria-live="polite"></p>
+          </div>
+          <button id="run-all" class="button is-primary" type="button">Run all</button>
+        </div>
+        <div class="table-wrap">
+          <table id="results" class="results"></table>
+        </div>
+        <p class="note">
+          Median of 3 samples after a warm-up run, lower is faster. Below each time: how many times slower than the
+          fastest. PHP and Ruby download their interpreters the first time they run.
+        </p>
+      </section>
+
+      <section class="card" aria-labelledby="charts-title">
+        <h2 id="charts-title">Time per benchmark</h2>
+        <p class="subtitle">Log scale: each gridline is 10 times slower than the one before it.</p>
+        <ul class="legend" id="legend"></ul>
+        <div class="charts" id="charts"></div>
+      </section>
+
+      <section class="card" aria-labelledby="why-title">
+        <h2 id="why-title">Why the speeds differ</h2>
+        <dl class="groups" id="groups"></dl>
+      </section>
+
+      <section class="card" aria-labelledby="caveats-title">
+        <h2 id="caveats-title">What this measures, and what it does not</h2>
+        <ul class="caveats">
+          <li>
+            <strong>These are browser numbers, not native ones.</strong> Natively, PHP has the opcache JIT and Ruby has
+            YJIT; neither can run inside WASM, so here both are plain interpreters inside another virtual machine.
+          </li>
+          <li>
+            <strong>JavaScript is not WASM.</strong> It is the browser's home language, so it runs with a full JIT and
+            often keeps up with compiled WASM.
+          </li>
+          <li>
+            <strong>Same algorithm, each language's own idiom.</strong> Every version uses its language's own hash map,
+            arrays and objects. The checksum proves they all computed the same result.
+          </li>
+          <li>
+            <strong>Timing happens inside each runtime</strong>, so neither startup nor the cost of calling from JS into
+            WASM is counted. Fast benchmarks repeat within a sample until it lasts 100 ms, because browsers make their
+            timers coarse on purpose.
+          </li>
+          <li>
+            <strong>Download</strong> is what this browser fetched for that language, compressed as the server sent it.
+            <strong>Startup</strong> runs from creating the Worker to the runtime being ready; the second time it comes
+            from cache.
+          </li>
+          <li>
+            <strong>Go is built with TinyGo</strong>, which makes a 7 KB module. The standard Go compiler makes about 2
+            MB, because it ships Go's full runtime and scheduler.
+          </li>
+          <li><strong>Results depend on the browser and the device.</strong> Try another browser to compare engines.</li>
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="source-title">
+        <h2 id="source-title">Source</h2>
+        <div class="tabs" id="source-tabs" role="tablist" aria-label="Benchmark source by language"></div>
+        <pre class="source"><code id="source-code"></code></pre>
+      </section>
+    </main>
+    <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+bench/rust/target/
+bench/kotlin/build/
+bench/kotlin/.gradle/
+bench/kotlin/.kotlin/
