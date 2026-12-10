@@ -173,14 +173,6 @@ p {
     white-space: nowrap;
   }
 
-  & .include {
-    inline-size: var(--space-32);
-    text-align: center;
-  }
-
-  & .action {
-    text-align: end;
-  }
 }
 
 .benchmark-name,
@@ -511,6 +503,17 @@ p {
     opacity: 0.5;
     content: '';
   }
+}
+
+.lap-mark {
+  position: absolute;
+  inset-block: var(--space-4);
+  inset-inline-start: calc(
+    var(--space-4) + var(--at) * (100% - var(--space-4) - var(--space-12) - var(--space-32)) + var(--space-32)
+  );
+  inline-size: var(--border-2);
+  border-radius: var(--radius-full);
+  background: var(--axis);
 }
 
 .car {

@@ -20,3 +20,9 @@ export function formatBytes(bytes) {
 export function formatFactor(factor) {
   return factor < 10 ? `${factor.toFixed(1)}×` : `${Math.round(factor)}×`;
 }
+
+const PLACES = ['1st', '2nd', '3rd'];
+
+export function formatPlace(position) {
+  return PLACES[position - 1] ?? `${position}th`;
+}

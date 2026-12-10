@@ -6,7 +6,7 @@
     <title>WASM Race</title>
     <meta
       name="description"
-      content="JavaScript, Rust, AssemblyScript, Go, Kotlin, PHP and Ruby race to draw the same fractal and run the same four benchmarks in your browser."
+      content="JavaScript, Rust, AssemblyScript, Go, Kotlin, PHP and Ruby race through the same five tests in your browser."
     />
     <link rel="icon" href="data:," />
   </head>
@@ -15,8 +15,8 @@
       <header class="intro">
         <h1>WASM Race</h1>
         <p class="lede">
-          JavaScript vs Rust vs Go vs PHP vs Ruby, plus AssemblyScript and Kotlin. They race to draw the same fractal,
-          then run the same four benchmarks, right here in this browser tab, each language in its own Web Worker.
+          JavaScript vs Rust vs Go vs PHP vs Ruby, plus AssemblyScript and Kotlin, racing through the same five tests
+          right here in this browser tab, each language in its own Web Worker.
         </p>
       </header>
 
@@ -29,28 +29,21 @@
           <button id="race-start" class="button is-primary" type="button">Start race</button>
         </div>
         <ol class="track" id="race-track" aria-label="Race track"></ol>
-        <div class="gallery" id="race-gallery"></div>
         <p class="note">
-          All seven start together, so they share this device's CPU cores, and the time includes sending each batch of
-          rows back to the page. Every image must match the expected pixels exactly. For careful timing, use the table
-          below, which runs one language at a time.
+          Each lap runs fib, sieve, nbody, hashmap and then draws the Mandelbrot set below. The lines on the track mark
+          the laps. Every drawing must match the expected pixels exactly.
         </p>
+        <div class="gallery" id="race-gallery"></div>
       </section>
 
       <section class="card" aria-labelledby="results-title">
-        <div class="card-header">
-          <div>
-            <h2 id="results-title">Results</h2>
-            <p class="status" id="status" role="status" aria-live="polite"></p>
-          </div>
-          <button id="run-all" class="button is-primary" type="button">Run all</button>
-        </div>
+        <h2 id="results-title">Results</h2>
         <div class="table-wrap">
           <table id="results" class="results"></table>
         </div>
         <p class="note">
-          Median of 3 samples after a warm-up run, lower is faster. Below each time: how many times slower than the
-          fastest. PHP and Ruby download their interpreters the first time they run.
+          Each test's time is the median of its 3 laps, lower is faster. Below each time: how many times slower than the
+          fastest. Race is each language's total time for all 3 laps.
         </p>
       </section>
 
@@ -82,9 +75,16 @@
             arrays and objects. The checksum proves they all computed the same result.
           </li>
           <li>
-            <strong>Timing happens inside each runtime</strong>, so neither startup nor the cost of calling from JS into
-            WASM is counted. Fast benchmarks repeat within a sample until it lasts 100 ms, because browsers make their
-            timers coarse on purpose.
+            <strong>All seven run at the same time</strong>, each in its own Worker, so they share this device's CPU
+            cores. Each test runs once per lap, and the first lap includes warming up: the JavaScript JIT and the
+            browser's WASM compiler both optimize code as it runs. A test that takes a few milliseconds can vary by 20%
+            from one race to the next, so the order among the compiled languages changes; the gaps to PHP and Ruby do
+            not.
+          </li>
+          <li>
+            <strong>Timing happens inside each runtime</strong>, so the cost of calling from JS into WASM is not
+            counted. The Mandelbrot test is the exception: it also counts handing its rows to the page, since that is
+            what moves the car and draws the picture.
           </li>
           <li>
             <strong>Download</strong> is what this browser fetched for that language, compressed as the server sent it.

@@ -2,10 +2,14 @@
 
 Live: https://jp7io.github.io/wasm-race/
 
-JavaScript, Rust, AssemblyScript, Go, Kotlin, PHP and Ruby race to draw the same Mandelbrot
-set, all at once, then run the same four benchmarks (`fib`, `sieve`, `nbody`, `hashmap`) one
-language at a time. Each runs in the browser in its own Web Worker. A static site: no server
-code.
+JavaScript, Rust, AssemblyScript, Go, Kotlin, PHP and Ruby race through the same five tests
+(`fib`, `sieve`, `nbody`, `hashmap`, `mandelbrot`), all at once, each in its own Web Worker in
+the browser. A race is 3 laps; each lap runs every test once, and the table shows each test's
+median lap. A static site: no server code.
+
+Tests are never repeated up to a minimum duration, as benchmark harnesses usually do: then
+every fast language would take the same time per lap and the race would show nothing. The cost
+is noise on the 2 to 8 ms tests, which `index.html` states on the page.
 
 | Language | How it runs | Built by |
 |---|---|---|
