@@ -1,4 +1,6 @@
 export function formatMs(ms) {
+  // From 59.95 s, since "60.0 s" is what the one-decimal branch below would print.
+  if (ms >= 59_950) return `${Math.floor(Math.round(ms / 1000) / 60)} min ${Math.round(ms / 1000) % 60} s`;
   if (ms >= 10_000) return `${(ms / 1000).toFixed(1)} s`;
   if (ms >= 1000) return `${(ms / 1000).toFixed(2)} s`;
   if (ms >= 100) return `${Math.round(ms)} ms`;

@@ -140,20 +140,20 @@ pub extern "C" fn hashmap(n: i32) -> i32 {
 
 const WIDTH: usize = 480;
 const HEIGHT: usize = 320;
-const MAX_ITERATIONS: u8 = 255;
 
 static mut PIXELS: [u8; WIDTH * HEIGHT] = [0; WIDTH * HEIGHT];
 
 /// Writes rows into a buffer that holds the whole image, and returns its address.
+/// A pixel is one byte, with 255 for points inside the set, so longer escapes are clamped to 254.
 #[unsafe(no_mangle)]
-pub extern "C" fn mandelbrot(first_row: i32, row_count: i32) -> *const u8 {
+pub extern "C" fn mandelbrot(first_row: i32, row_count: i32, max_iterations: i32) -> *const u8 {
     let pixels = unsafe { &mut *(&raw mut PIXELS) };
     for y in first_row as usize..(first_row + row_count) as usize {
         let cy = -1.0 + y as f64 * 0.00625;
         for x in 0..WIDTH {
             let cx = -2.25 + x as f64 * 0.00625;
-            let (mut zr, mut zi, mut i) = (0.0f64, 0.0f64, 0u8);
-            while i < MAX_ITERATIONS {
+            let (mut zr, mut zi, mut i) = (0.0f64, 0.0f64, 0i32);
+            while i < max_iterations {
                 let zr2 = zr * zr;
                 let zi2 = zi * zi;
                 if zr2 + zi2 > 4.0 {
@@ -163,7 +163,7 @@ pub extern "C" fn mandelbrot(first_row: i32, row_count: i32) -> *const u8 {
                 zr = zr2 - zi2 + cx;
                 i += 1;
             }
-            pixels[y * WIDTH + x] = i;
+            pixels[y * WIDTH + x] = if i == max_iterations { 255 } else { i.min(254) as u8 };
         }
     }
     pixels.as_ptr()

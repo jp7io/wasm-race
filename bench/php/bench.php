@@ -116,8 +116,11 @@ function bench_hashmap(int $n): int
     return count($counts) + $hits;
 }
 
-/** Returns the pixels as hex, because php-wasm decodes its output as UTF-8 text. */
-function bench_mandelbrot($firstRow, $rowCount)
+/**
+ * Returns the pixels as hex, because php-wasm decodes its output as UTF-8 text.
+ * A pixel is one byte, with 255 for points inside the set, so longer escapes are clamped to 254.
+ */
+function bench_mandelbrot($firstRow, $rowCount, $maxIterations)
 {
     $pixels = '';
     for ($y = $firstRow; $y < $firstRow + $rowCount; $y++) {
@@ -127,7 +130,7 @@ function bench_mandelbrot($firstRow, $rowCount)
             $zr = 0.0;
             $zi = 0.0;
             $i = 0;
-            while ($i < 255) {
+            while ($i < $maxIterations) {
                 $zr2 = $zr * $zr;
                 $zi2 = $zi * $zi;
                 if ($zr2 + $zi2 > 4.0) {
@@ -137,7 +140,7 @@ function bench_mandelbrot($firstRow, $rowCount)
                 $zr = $zr2 - $zi2 + $cx;
                 $i++;
             }
-            $pixels .= chr($i);
+            $pixels .= chr($i === $maxIterations ? 255 : min($i, 254));
         }
     }
     return bin2hex($pixels);

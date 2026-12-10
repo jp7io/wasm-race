@@ -33,8 +33,8 @@ export async function load() {
       const [value, ms] = JSON.parse(json);
       return { value, ms };
     },
-    async mandelbrot(firstRow, rowCount) {
-      return pixelsFromHex(await evaluate(`<?php echo bench_mandelbrot(${firstRow}, ${rowCount});`));
+    async mandelbrot(firstRow, rowCount, maxIterations) {
+      return pixelsFromHex(await evaluate(`<?php echo bench_mandelbrot(${firstRow}, ${rowCount}, ${maxIterations});`));
     },
   };
 }

@@ -6,7 +6,7 @@
     <title>WASM Race</title>
     <meta
       name="description"
-      content="JavaScript, Rust, AssemblyScript, Go, Kotlin, PHP and Ruby race through the same five tests in your browser."
+      content="JavaScript, Rust, AssemblyScript, Go, Kotlin, PHP, Python and Ruby race through the same five tests in your browser."
     />
     <link rel="icon" href="data:," />
   </head>
@@ -15,7 +15,8 @@
       <header class="intro">
         <h1>WASM Race</h1>
         <p class="lede">
-          JavaScript vs Rust vs Go vs PHP vs Ruby, plus AssemblyScript and Kotlin, racing through the same five tests
+          JavaScript vs Rust vs Go vs PHP vs Python vs Ruby, plus AssemblyScript and Kotlin, racing through the same five
+          tests
           right here in this browser tab, each language in its own Web Worker.
         </p>
       </header>
@@ -26,12 +27,20 @@
             <h2 id="race-title">Visual race</h2>
             <p class="status" id="race-status" role="status" aria-live="polite"></p>
           </div>
-          <button id="race-start" class="button is-primary" type="button">Start race</button>
+          <div class="race-controls">
+            <nav class="workload" aria-label="Workload">
+              <a class="tab" href="./" data-workload="light">Light</a>
+              <a class="tab" href="?workload=heavy" data-workload="heavy">Heavy</a>
+            </nav>
+            <button id="race-start" class="button is-primary" type="button">Start race</button>
+          </div>
         </div>
         <ol class="track" id="race-track" aria-label="Race track"></ol>
         <p class="note">
-          Each lap runs fib, sieve, nbody, hashmap and then draws the Mandelbrot set below. The lines on the track mark
-          the laps. Every drawing must match the expected pixels exactly.
+          Each lap runs hashmap, sieve and nbody, draws the Mandelbrot set below, then runs fib, lightest first. The lines on the track mark
+          the laps. Every drawing must match the expected pixels exactly. Heavy makes every test about ten times
+          bigger, so the compiled languages run long enough to tell apart. Python keeps going for about 3
+          minutes, Ruby 6, PHP 9.
         </p>
         <div class="gallery" id="race-gallery"></div>
       </section>
@@ -63,8 +72,9 @@
         <h2 id="caveats-title">What this measures, and what it does not</h2>
         <ul class="caveats">
           <li>
-            <strong>These are browser numbers, not native ones.</strong> Natively, PHP has the opcache JIT and Ruby has
-            YJIT; neither can run inside WASM, so here both are plain interpreters inside another virtual machine.
+            <strong>These are browser numbers, not native ones.</strong> Natively, PHP has the opcache JIT, Ruby has
+            YJIT and Python has an experimental JIT; none of them can run inside WASM, so here all three are plain
+            interpreters inside another virtual machine.
           </li>
           <li>
             <strong>JavaScript is not WASM.</strong> It is the browser's home language, so it runs with a full JIT and
@@ -75,11 +85,11 @@
             arrays and objects. The checksum proves they all computed the same result.
           </li>
           <li>
-            <strong>All seven run at the same time</strong>, each in its own Worker, so they share this device's CPU
+            <strong>All eight run at the same time</strong>, each in its own Worker, so they share this device's CPU
             cores. Each test runs once per lap, and the first lap includes warming up: the JavaScript JIT and the
             browser's WASM compiler both optimize code as it runs. A test that takes a few milliseconds can vary by 20%
-            from one race to the next, so the order among the compiled languages changes; the gaps to PHP and Ruby do
-            not.
+            from one race to the next, so the order among the compiled languages changes; the gaps to the interpreters
+            do not. In Heavy each test takes hundreds of milliseconds, which steadies that order.
           </li>
           <li>
             <strong>Timing happens inside each runtime</strong>, so the cost of calling from JS into WASM is not

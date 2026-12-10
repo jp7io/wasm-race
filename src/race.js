@@ -2,7 +2,8 @@ import { median } from './benchmarks.js';
 import { element } from './dom.js';
 import { formatFactor, formatMs, formatPlace } from './format.js';
 import { languages } from './languages.js';
-import { EXPECTED_HASH, HEIGHT, MAX_ITERATIONS, WIDTH } from './mandelbrot.js';
+import { HEIGHT, INSIDE_SET, WIDTH } from './mandelbrot.js';
+import { heavy } from './workload.js';
 
 const CAR = `<svg viewBox="0 0 32 16" width="32" height="16" aria-hidden="true">
   <path class="car-body" d="M1 12 2 8l7-1 4-4h8l4 4 5 1 1 4Z" />
@@ -24,9 +25,9 @@ function colorTable(figure) {
   const style = getComputedStyle(figure);
   const background = rgb(style.getPropertyValue('--page'));
   const foreground = rgb(style.getPropertyValue('--group-color'));
-  const table = new Uint8ClampedArray((MAX_ITERATIONS + 1) * 4);
-  for (let i = 0; i <= MAX_ITERATIONS; i++) {
-    const t = i === MAX_ITERATIONS ? 1 : Math.log1p(i) / Math.log1p(MAX_ITERATIONS);
+  const table = new Uint8ClampedArray((INSIDE_SET + 1) * 4);
+  for (let i = 0; i <= INSIDE_SET; i++) {
+    const t = i === INSIDE_SET ? 1 : Math.log1p(i) / Math.log1p(INSIDE_SET);
     for (let channel = 0; channel < 3; channel++) {
       table[i * 4 + channel] = background[channel] + (foreground[channel] - background[channel]) * t;
     }
@@ -45,25 +46,26 @@ export function createRace({ laps, stages, onStart, onLoaded, onStage, onFinishe
   const track = document.querySelector('#race-track');
   const gallery = document.querySelector('#race-gallery');
   const stageCount = laps * stages.length;
+  const expectedImage = stages.find((stage) => stage.id === 'mandelbrot').expected;
 
   const entries = languages.map((language) => {
-    const car = element('span', { className: 'car', innerHTML: CAR });
+    const test = element('span', { className: 'car-test' });
+    const car = element('span', { className: 'car', innerHTML: CAR }, [test]);
     const lapMarks = Array.from({ length: laps - 1 }, (_, index) => {
       const mark = element('span', { className: 'lap-mark' });
       mark.style.setProperty('--at', String((index + 1) / laps));
       return mark;
     });
     const result = element('span', { className: 'lane-result', textContent: '-' });
-    track.append(
-      element('li', { className: `lane group-${language.group}` }, [
-        element('span', { className: 'lane-name' }, [
-          element('span', { className: 'swatch' }),
-          element('span', { textContent: language.name }),
-        ]),
-        element('span', { className: 'lane-road' }, [...lapMarks, car]),
-        result,
+    const lane = element('li', { className: `lane group-${language.group}` }, [
+      element('span', { className: 'lane-name' }, [
+        element('span', { className: 'swatch' }),
+        element('span', { textContent: language.name }),
       ]),
-    );
+      element('span', { className: 'lane-road' }, [...lapMarks, car]),
+      result,
+    ]);
+    track.append(lane);
 
     const canvas = element('canvas', { width: WIDTH, height: HEIGHT });
     canvas.setAttribute('role', 'img');
@@ -81,7 +83,9 @@ export function createRace({ laps, stages, onStart, onLoaded, onStage, onFinishe
 
     return {
       language,
+      lane,
       car,
+      test,
       result,
       figure,
       detail,
@@ -108,9 +112,16 @@ export function createRace({ laps, stages, onStart, onLoaded, onStage, onFinishe
     entry.context.putImageData(image, 0, firstRow);
   }
 
+  function progress(entry) {
+    return (entry.stagesDone + entry.rowsDone / HEIGHT) / stageCount;
+  }
+
   function moveCar(entry) {
-    const progress = (entry.stagesDone + entry.rowsDone / HEIGHT) / stageCount;
-    entry.car.style.setProperty('--progress', String(progress));
+    entry.car.style.setProperty('--progress', String(progress(entry)));
+    // The label rides ahead of the car until halfway, then behind it, so it never runs past the finish.
+    entry.car.dataset.side = progress(entry) > 0.5 ? 'behind' : 'ahead';
+    const running = race?.start && !entry.finish && entry.stagesDone < stageCount;
+    entry.test.textContent = running ? stages[entry.stagesDone % stages.length].id : '';
   }
 
   function currentLap(entry) {
@@ -139,21 +150,55 @@ export function createRace({ laps, stages, onStart, onLoaded, onStage, onFinishe
     onEnd();
   }
 
+  /**
+   * Finishers by place, then everyone else by tests done. Mandelbrot rows do not count, and ties
+   * keep their current order, so lanes swap only when a test ends.
+   */
+  function standings() {
+    const current = [...track.children].map((lane) => entries.find((entry) => entry.lane === lane));
+    return current.sort((a, b) => {
+      if (a.finish && b.finish) return a.finish.elapsed - b.finish.elapsed;
+      if (a.finish || b.finish) return a.finish ? -1 : 1;
+      return b.stagesDone - a.stagesDone;
+    });
+  }
+
+  function arrange(order) {
+    const lanes = order.map((entry) => entry.lane);
+    if (lanes.every((lane, index) => track.children[index] === lane)) return;
+    // Measured before cancelling, so a lane still sliding starts again from where it is now.
+    const before = new Map(lanes.map((lane) => [lane, lane.getBoundingClientRect().top]));
+    for (const lane of lanes) for (const animation of lane.getAnimations()) animation.cancel();
+    track.append(...lanes);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (const lane of lanes) {
+      const offset = before.get(lane) - lane.getBoundingClientRect().top;
+      if (offset) lane.animate([{ translate: `0 ${offset}px` }, { translate: '0 0' }], { duration: 300, easing: 'ease-in-out' });
+    }
+  }
+
   function finish(entry, elapsed) {
     race.finishers.push(entry);
     entry.finish = { elapsed };
     entry.worker.terminate();
+    moveCar(entry);
     entry.worker = null;
-    entry.result.textContent = formatMs(elapsed);
-    onFinished(entry.language.id, { elapsed });
 
-    if (race.finishers.length < entries.length) return;
+    // Ranked by each Worker's own time, which the page may hear about out of order.
     const ranking = [...race.finishers].sort((a, b) => a.finish.elapsed - b.finish.elapsed);
+    arrange(standings());
     ranking.forEach((ranked, index) => {
       ranked.result.textContent = `${formatPlace(index + 1)} · ${formatMs(ranked.finish.elapsed)}`;
       onFinished(ranked.language.id, { elapsed: ranked.finish.elapsed, place: index + 1 });
     });
     const [first] = ranking;
+    const running = entries.filter((candidate) => !candidate.finish);
+    if (running.length) {
+      status.textContent =
+        `${first.language.name} finished first in ${formatMs(first.finish.elapsed)}. ` +
+        `Still running: ${running.map((candidate) => candidate.language.name).join(', ')}.`;
+      return;
+    }
     const last = ranking.at(-1);
     end(
       `${first.language.name} finished first in ${formatMs(first.finish.elapsed)}. ` +
@@ -166,8 +211,9 @@ export function createRace({ laps, stages, onStart, onLoaded, onStage, onFinishe
     entry.stagesDone++;
     entry.rowsDone = 0;
     moveCar(entry);
+    arrange(standings());
     if (benchmark === 'mandelbrot') {
-      entry.drawings.push({ ms, correct: value === EXPECTED_HASH });
+      entry.drawings.push({ ms, correct: value === expectedImage });
       const correct = entry.drawings.every((drawing) => drawing.correct);
       const time = `${formatMs(median(entry.drawings.map((drawing) => drawing.ms)))} per drawing`;
       entry.detail.textContent = correct ? `${time}, pixels match` : '✗ pixels differ';
@@ -212,6 +258,7 @@ export function createRace({ laps, stages, onStart, onLoaded, onStage, onFinishe
     const current = { start: null, frame: 0, finishers: [] };
     race = current;
     button.textContent = 'Stop';
+    arrange(entries);
     for (const entry of entries) {
       Object.assign(entry, { finish: null, stagesDone: 0, rowsDone: 0, drawings: [] });
       entry.pixels.fill(0);
@@ -222,7 +269,7 @@ export function createRace({ laps, stages, onStart, onLoaded, onStage, onFinishe
       moveCar(entry);
     }
     onStart();
-    status.textContent = 'Loading the seven runtimes. PHP and Ruby download their interpreters first.';
+    status.textContent = 'Loading the eight runtimes. PHP, Python and Ruby download their interpreters first.';
 
     try {
       await Promise.all(entries.map(load));
@@ -234,6 +281,7 @@ export function createRace({ laps, stages, onStart, onLoaded, onStage, onFinishe
 
     status.textContent = `Racing: ${laps} laps of ${stages.length} tests each.`;
     current.start = performance.now();
+    for (const entry of entries) moveCar(entry);
     const message = { type: 'race', laps, stages: stages.map(({ id, n }) => ({ id, n })) };
     for (const entry of entries) entry.worker.postMessage(message);
     current.frame = requestAnimationFrame(tick);
@@ -255,7 +303,9 @@ export function createRace({ laps, stages, onStart, onLoaded, onStage, onFinishe
     }
   });
 
-  status.textContent = `Seven languages, ${laps} laps of ${stages.length} tests. Each car moves as its language finishes a test. The race takes about 20 seconds.`;
+  status.textContent = heavy
+    ? `Eight languages, ${laps} laps of ${stages.length} tests about ten times bigger. The compiled languages finish in about 5 seconds; Python keeps going for about 3 minutes, Ruby 6, PHP 9.`
+    : `Eight languages, ${laps} laps of ${stages.length} tests. Each car moves as its language finishes a test. The race takes about 20 seconds.`;
 
   return {
     isLoading: (languageId) => entries.find((entry) => entry.language.id === languageId).loading,

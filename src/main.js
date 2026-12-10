@@ -6,6 +6,7 @@ import { element } from './dom.js';
 import { formatBytes, formatFactor, formatMs, formatPlace } from './format.js';
 import { groups, languages, sources } from './languages.js';
 import { createRace } from './race.js';
+import { heavy } from './workload.js';
 
 const LAPS = 3;
 
@@ -264,6 +265,7 @@ function buildSource() {
   buttons[0].click();
 }
 
+document.querySelector(`[data-workload="${heavy ? 'heavy' : 'light'}"]`).setAttribute('aria-current', 'page');
 buildTable();
 buildCharts();
 buildLegendAndGroups();

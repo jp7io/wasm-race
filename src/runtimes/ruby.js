@@ -22,8 +22,8 @@ export async function load() {
         .map(Number);
       return { value, ms };
     },
-    mandelbrot(firstRow, rowCount) {
-      return pixelsFromHex(vm.eval(`bench_mandelbrot(${firstRow}, ${rowCount})`).toString());
+    mandelbrot(firstRow, rowCount, maxIterations) {
+      return pixelsFromHex(vm.eval(`bench_mandelbrot(${firstRow}, ${rowCount}, ${maxIterations})`).toString());
     },
   };
 }

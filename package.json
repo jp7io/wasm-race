@@ -22,7 +22,8 @@
     "@bjorn3/browser_wasi_shim": "^0.4.2",
     "@ruby/4.0-wasm-wasi": "^2.10.1",
     "@ruby/wasm-wasi": "^2.10.1",
-    "php-wasm": "^0.2.0"
+    "php-wasm": "^0.2.0",
+    "pyodide": "^314.0.8"
   },
   "type": "module"
 }

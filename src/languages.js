@@ -38,6 +38,7 @@ export const languages = [
   { id: 'go', name: 'Go', group: 'own-gc', toolchain: 'TinyGo 0.45, Go 1.27', file: 'main.go' },
   { id: 'kotlin', name: 'Kotlin', group: 'wasmgc', toolchain: 'Kotlin 2.4, Binaryen', file: 'Bench.kt' },
   { id: 'php', name: 'PHP', group: 'interpreter', toolchain: 'php-wasm 0.2', file: 'bench.php', estimate: 3.2e6 },
+  { id: 'python', name: 'Python', group: 'interpreter', toolchain: 'Pyodide 314, no packages', file: 'bench.py', estimate: 6.4e6 },
   { id: 'ruby', name: 'Ruby', group: 'interpreter', toolchain: 'ruby.wasm 2.10, no stdlib', file: 'bench.rb', estimate: 5.1e6 },
 ];
 
@@ -48,5 +49,6 @@ export const sources = {
   go: () => import('../bench/go/main.go?raw'),
   kotlin: () => import('../bench/kotlin/src/wasmJsMain/kotlin/Bench.kt?raw'),
   php: () => import('../bench/php/bench.php?raw'),
+  python: () => import('../bench/python/bench.py?raw'),
   ruby: () => import('../bench/ruby/bench.rb?raw'),
 };

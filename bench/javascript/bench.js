@@ -102,9 +102,8 @@ export function hashmap(n) {
 }
 
 const WIDTH = 480;
-const MAX_ITERATIONS = 255;
-
-export function mandelbrot(firstRow, rowCount) {
+/** A pixel is one byte, with 255 for points inside the set, so longer escapes are clamped to 254. */
+export function mandelbrot(firstRow, rowCount, maxIterations) {
   const pixels = new Uint8Array(rowCount * WIDTH);
   for (let y = firstRow; y < firstRow + rowCount; y++) {
     const cy = -1.0 + y * 0.00625;
@@ -113,7 +112,7 @@ export function mandelbrot(firstRow, rowCount) {
       let zr = 0.0;
       let zi = 0.0;
       let i = 0;
-      while (i < MAX_ITERATIONS) {
+      while (i < maxIterations) {
         const zr2 = zr * zr;
         const zi2 = zi * zi;
         if (zr2 + zi2 > 4.0) break;
@@ -121,7 +120,7 @@ export function mandelbrot(firstRow, rowCount) {
         zr = zr2 - zi2 + cx;
         i++;
       }
-      pixels[(y - firstRow) * WIDTH + x] = i;
+      pixels[(y - firstRow) * WIDTH + x] = i === maxIterations ? 255 : Math.min(i, 254);
     }
   }
   return pixels;

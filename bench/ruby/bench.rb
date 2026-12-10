@@ -112,7 +112,8 @@ def bench_hashmap(n)
 end
 
 # Returns the pixels as hex, so no byte is reinterpreted as UTF-8 on its way to JS.
-def bench_mandelbrot(first_row, row_count)
+# A pixel is one byte, with 255 for points inside the set, so longer escapes are clamped to 254.
+def bench_mandelbrot(first_row, row_count, max_iterations)
   pixels = []
   y = first_row
   while y < first_row + row_count
@@ -123,7 +124,7 @@ def bench_mandelbrot(first_row, row_count)
       zr = 0.0
       zi = 0.0
       i = 0
-      while i < 255
+      while i < max_iterations
         zr2 = zr * zr
         zi2 = zi * zi
         break if zr2 + zi2 > 4.0
@@ -131,7 +132,7 @@ def bench_mandelbrot(first_row, row_count)
         zr = zr2 - zi2 + cx
         i += 1
       end
-      pixels << i
+      pixels << (i == max_iterations ? 255 : [i, 254].min)
       x += 1
     end
     y += 1

@@ -7,6 +7,7 @@ const runtimes = {
   go: () => import('./runtimes/go.js'),
   kotlin: () => import('./runtimes/kotlin.js'),
   php: () => import('./runtimes/php.js'),
+  python: () => import('./runtimes/python.js'),
   ruby: () => import('./runtimes/ruby.js'),
 };
 
@@ -16,14 +17,14 @@ const CHUNK_TARGET_MS = 25;
 
 let runtime;
 
-async function drawMandelbrot(lap) {
+async function drawMandelbrot(lap, maxIterations) {
   let firstRow = 0;
   let rowCount = 1;
   let hash = HASH_SEED;
   while (firstRow < HEIGHT) {
     const count = Math.min(rowCount, HEIGHT - firstRow);
     const start = performance.now();
-    const pixels = await runtime.mandelbrot(firstRow, count);
+    const pixels = await runtime.mandelbrot(firstRow, count, maxIterations);
     if (performance.now() - start < CHUNK_TARGET_MS) rowCount *= 2;
     hash = hashPixels(pixels, hash);
     self.postMessage({ type: 'rows', lap, firstRow, rowCount: count, pixels }, [pixels.buffer]);
@@ -41,7 +42,7 @@ async function race(laps, stages) {
       let result;
       if (stage.id === 'mandelbrot') {
         const start = performance.now();
-        const value = await drawMandelbrot(lap);
+        const value = await drawMandelbrot(lap, stage.n);
         result = { value, ms: performance.now() - start };
       } else {
         result = await runtime.run(stage.id, stage.n);

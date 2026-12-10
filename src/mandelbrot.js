@@ -1,9 +1,9 @@
 export const WIDTH = 480;
 export const HEIGHT = 320;
-export const MAX_ITERATIONS = 255;
+/** The pixel value for points inside the set; escape counts are clamped below it. */
+export const INSIDE_SET = 255;
 
-/** FNV-1a over every pixel, which all seven languages must reproduce exactly. */
-export const EXPECTED_HASH = 0x2514db37;
+/** FNV-1a over every pixel, which every language must reproduce exactly. */
 export const HASH_SEED = 0x811c9dc5;
 
 export function hashPixels(pixels, hash = HASH_SEED) {
@@ -28,8 +28,8 @@ export function pixelsFromChars(text) {
 
 /** For modules that write the whole image into their linear memory and return its address. */
 export function pixelsFromMemory(exports) {
-  return (firstRow, rowCount) => {
-    const address = exports.mandelbrot(firstRow, rowCount);
+  return (firstRow, rowCount, maxIterations) => {
+    const address = exports.mandelbrot(firstRow, rowCount, maxIterations);
     return new Uint8Array(exports.memory.buffer, address + firstRow * WIDTH, rowCount * WIDTH).slice();
   };
 }

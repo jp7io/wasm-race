@@ -126,11 +126,13 @@ fun hashmap(n: Int): Int {
 }
 
 private const val WIDTH = 480
-private const val MAX_ITERATIONS = 255
 
-/** Returns one char per pixel, since a String is what Kotlin/Wasm hands to JS without copying by hand. */
+/**
+ * Returns one char per pixel, since a String is what Kotlin/Wasm hands to JS without copying by hand.
+ * A pixel is one byte, with 255 for points inside the set, so longer escapes are clamped to 254.
+ */
 @JsExport
-fun mandelbrot(firstRow: Int, rowCount: Int): String {
+fun mandelbrot(firstRow: Int, rowCount: Int, maxIterations: Int): String {
     val pixels = CharArray(rowCount * WIDTH)
     for (y in firstRow until firstRow + rowCount) {
         val cy = -1.0 + y * 0.00625
@@ -139,7 +141,7 @@ fun mandelbrot(firstRow: Int, rowCount: Int): String {
             var zr = 0.0
             var zi = 0.0
             var i = 0
-            while (i < MAX_ITERATIONS) {
+            while (i < maxIterations) {
                 val zr2 = zr * zr
                 val zi2 = zi * zi
                 if (zr2 + zi2 > 4.0) break
@@ -147,7 +149,7 @@ fun mandelbrot(firstRow: Int, rowCount: Int): String {
                 zr = zr2 - zi2 + cx
                 i++
             }
-            pixels[(y - firstRow) * WIDTH + x] = Char(i)
+            pixels[(y - firstRow) * WIDTH + x] = Char(if (i == maxIterations) 255 else minOf(i, 254))
         }
     }
     return pixels.concatToString()
